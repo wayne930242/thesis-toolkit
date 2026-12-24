@@ -5,7 +5,6 @@ import { test } from "node:test";
 import {
   explicitCitations,
   parseBib,
-  parseEntries,
   referencedTokens,
   sourceFiles,
   writeSubset,
@@ -56,7 +55,7 @@ test("F001: citations anywhere in the project count, including chapters/ beside 
     "src/main/body.md": "Grounding [@fine2012] and [23][@rosen2010].",
   });
   writeSubset(dir, join(dir, "refs.bib"), join(dir, "out.bib"));
-  assert.deepEqual([...parseEntries(readFileSync(join(dir, "out.bib"), "utf8")).keys()].sort(), [
+  assert.deepEqual([...parseBib(readFileSync(join(dir, "out.bib"), "utf8")).entries.keys()].sort(), [
     "fine2012",
     "rosen2010",
     "sosa2007",
@@ -81,10 +80,10 @@ test("F003: one-line entries, indented closing braces, and a field brace at line
     "@article{rosen2010,\n  abstract = {\nLine one.\n},\n  title = {C}\n}",
     "@book(paren2000, title = {Has (parens)}, note = \"a ) b\")",
   ].join("\n");
-  const entries = parseEntries(bib);
+  const { entries } = parseBib(bib);
   assert.deepEqual([...entries.keys()], ["sosa2007", "fine2012", "rosen2010", "paren2000"]);
-  assert.equal(entries.get("rosen2010"), "@article{rosen2010,\n  abstract = {\nLine one.\n},\n  title = {C}\n}");
-  assert.equal(entries.get("paren2000"), '@book(paren2000, title = {Has (parens)}, note = "a ) b")');
+  assert.equal(entries.get("rosen2010")?.text, "@article{rosen2010,\n  abstract = {\nLine one.\n},\n  title = {C}\n}");
+  assert.equal(entries.get("paren2000")?.text, '@book(paren2000, title = {Has (parens)}, note = "a ) b")');
 });
 
 test("F003: an unterminated entry is a ProjectError naming its line", () => {
@@ -101,7 +100,7 @@ test("F007: crossref and xdata parents come along, transitively, in file order",
   ].join("\n\n");
   const dir = fixture({ "refs.bib": bib, "main.typ": "@fine2012" });
   writeSubset(dir, join(dir, "refs.bib"), join(dir, "out.bib"));
-  assert.deepEqual([...parseEntries(readFileSync(join(dir, "out.bib"), "utf8")).keys()], [
+  assert.deepEqual([...parseBib(readFileSync(join(dir, "out.bib"), "utf8")).entries.keys()], [
     "fine2012",
     "correia2012",
     "cup",

@@ -15,15 +15,7 @@ import {
 import { dirname, join } from "node:path";
 import { runChild } from "./child.ts";
 import { DependencyError, ToolkitError } from "./errors.ts";
-import {
-  cacheDir,
-  essayTemplateDir,
-  fontDir,
-  journalTemplateDir,
-  thesisTemplateDir,
-  typstPackageDirs,
-  typstUserPackageDir,
-} from "./paths.ts";
+import { cacheDir, fontDir, typstPackageDirs, typstUserPackageDir } from "./paths.ts";
 
 /** `path()` values, which the thesis template's bibliography helper relies on, need Typst 0.15. */
 const MIN_TYPST: readonly [number, number] = [0, 15];
@@ -36,7 +28,7 @@ export interface TypstPackage {
 }
 
 /** Read a template's name and version from its `typst.toml`. */
-export function readPackage(dir: string): TypstPackage {
+function readPackage(dir: string): TypstPackage {
   const manifest = readFileSync(join(dir, "typst.toml"), "utf8");
   const field = (key: string): string => {
     const match = manifest.match(new RegExp(`^${key}\\s*=\\s*"([^"]+)"`, "m"));
@@ -46,18 +38,6 @@ export function readPackage(dir: string): TypstPackage {
     return match[1] as string;
   };
   return { namespace: "local", name: field("name"), version: field("version"), dir };
-}
-
-export function thesisPackage(): TypstPackage {
-  return readPackage(thesisTemplateDir);
-}
-
-export function essayPackage(): TypstPackage {
-  return readPackage(essayTemplateDir);
-}
-
-export function journalPackage(): TypstPackage {
-  return readPackage(journalTemplateDir);
 }
 
 /** Every Typst package the toolkit ships, in the order `link` reports them. */
@@ -179,7 +159,7 @@ function mirrorUserPackages(root: string, userDir: string, shipped: readonly Typ
  * A `--package-path` directory that resolves this toolkit's `@local` packages and the packages in
  * the user's own Typst package directory.
  */
-export function packagePath(): string {
+function packagePath(): string {
   const root = join(cacheDir(), "typst-packages");
   const shipped = toolkitPackages();
   for (const pkg of shipped) {

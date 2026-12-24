@@ -3,36 +3,25 @@ import { readFileSync, readdirSync, readlinkSync, symlinkSync, writeFileSync, mk
 import { join } from "node:path";
 import { test } from "node:test";
 import { packageRoot } from "../src/paths.ts";
-import { essayPackage, journalPackage, linkPackage, pruneStaleLinks, thesisPackage, toolkitPackages } from "../src/typst.ts";
+import { linkPackage, pruneStaleLinks, toolkitPackages } from "../src/typst.ts";
 import { rootRelative } from "../src/commands/compile.ts";
-import { fixture } from "./helpers.ts";
+import { fixture, shippedPackage } from "./helpers.ts";
 
-test("thesisPackage reads name and version from typst.toml", () => {
-  const pkg = thesisPackage();
-  assert.equal(pkg.name, "ntu-thesis");
-  assert.match(pkg.version, /^\d+\.\d+\.\d+$/);
-});
-
-test("essayPackage reads the anonymous-essay manifest, and toolkitPackages lists every package", () => {
-  const pkg = essayPackage();
-  assert.equal(pkg.name, "anonymous-essay");
-  assert.match(pkg.version, /^\d+\.\d+\.\d+$/);
+test("toolkitPackages reads every package's name and version from the typst.toml in its own directory", () => {
+  const packages = toolkitPackages();
   assert.deepEqual(
-    toolkitPackages().map((p) => p.name),
+    packages.map((pkg) => pkg.name),
     ["ntu-thesis", "anonymous-essay", "zh-journal"],
   );
-});
-
-test("journalPackage reads the zh-journal manifest from its own directory", () => {
-  const pkg = journalPackage();
-  assert.equal(pkg.name, "zh-journal");
-  assert.match(pkg.version, /^\d+\.\d+\.\d+$/);
-  assert.equal(pkg.dir, join(packageRoot, "templates", "zh-journal"));
+  for (const pkg of packages) {
+    assert.match(pkg.version, /^\d+\.\d+\.\d+$/);
+    assert.equal(pkg.dir, join(packageRoot, "templates", pkg.name));
+  }
 });
 
 test("linkPackage creates, keeps, and repoints its own symlink but never replaces a directory", () => {
   const root = fixture({ ".keep": "" });
-  const pkg = { ...thesisPackage() };
+  const pkg = shippedPackage("ntu-thesis");
   const link = linkPackage(root, pkg);
   assert.equal(readlinkSync(link), pkg.dir);
   assert.equal(linkPackage(root, pkg), link);
@@ -47,7 +36,7 @@ test("linkPackage creates, keeps, and repoints its own symlink but never replace
 
 test("pruneStaleLinks removes only version links that point at the same package directory", () => {
   const root = fixture({ "elsewhere/typst.toml": "" });
-  const pkg = thesisPackage();
+  const pkg = shippedPackage("ntu-thesis");
   const versions = join(root, "local", pkg.name);
   linkPackage(root, { ...pkg, version: "0.0.1" });
   linkPackage(root, { ...pkg, version: "0.0.2" });

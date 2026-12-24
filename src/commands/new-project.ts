@@ -2,7 +2,7 @@ import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs
 import { join } from "node:path";
 import { requireConfig } from "../config.ts";
 import { ProjectError, ToolkitError } from "../errors.ts";
-import { articleTemplateDir, journalSkeletonDir } from "../paths.ts";
+import { skeletonDirs } from "../paths.ts";
 
 export const newProjectUsage = `thesis-toolkit new-project <slug> "<Title>" [--template article|journal]
 
@@ -10,9 +10,6 @@ export const newProjectUsage = `thesis-toolkit new-project <slug> "<Title>" [--t
     article  (default) a Typst article with chapters/section1.typ
     journal  a zh-journal article whose body.md, abstract.md, and abstract-en.md are Markdown
   <slug> is lowercase kebab-case. Compile it with: thesis-toolkit compile <slug> main`;
-
-/** Skeleton directories by `--template` name. */
-const SKELETONS: Readonly<Record<string, string>> = { article: articleTemplateDir, journal: journalSkeletonDir };
 
 const SLUG = /^[a-z0-9][a-z0-9-]*$/;
 /** The skeleton's title, as the string literal it must stay: markup would interpret a title's `$`, `*`, `#`, `@`, `<`, `//`. */
@@ -50,9 +47,9 @@ export function newProject(args: string[], cwd: string): number {
   if (positional.length !== 2 || !slug || !title) {
     throw new ToolkitError(`usage:\n${newProjectUsage}`);
   }
-  const skeleton = Object.hasOwn(SKELETONS, template) ? SKELETONS[template] : undefined;
+  const skeleton = Object.hasOwn(skeletonDirs, template) ? skeletonDirs[template] : undefined;
   if (skeleton === undefined) {
-    throw new ProjectError(`unknown template: ${template} (choose ${Object.keys(SKELETONS).join(" or ")})`);
+    throw new ProjectError(`unknown template: ${template} (choose ${Object.keys(skeletonDirs).join(" or ")})`);
   }
   if (!SLUG.test(slug)) {
     throw new ProjectError(`slug must be lowercase kebab-case: ${slug}`);

@@ -6,15 +6,19 @@ import { fileURLToPath } from "node:url";
 export const packageRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 export const fontDir = join(packageRoot, "fonts");
-export const articleTemplateDir = join(packageRoot, "templates", "article");
-/** Project skeleton for a zh-journal article whose body and abstracts are Markdown. */
-export const journalSkeletonDir = join(packageRoot, "templates", "journal");
-export const thesisTemplateDir = join(packageRoot, "templates", "ntu-thesis");
-export const essayTemplateDir = join(packageRoot, "templates", "anonymous-essay");
-export const journalTemplateDir = join(packageRoot, "templates", "zh-journal");
+
+function templateDir(name: string): string {
+  return join(packageRoot, "templates", name);
+}
 
 /** Directories of the Typst packages the toolkit exposes under `@local`, in the order `link` reports them. */
-export const typstPackageDirs: readonly string[] = [thesisTemplateDir, essayTemplateDir, journalTemplateDir];
+export const typstPackageDirs: readonly string[] = ["ntu-thesis", "anonymous-essay", "zh-journal"].map(templateDir);
+
+/** Project skeletons by `new-project --template` name; `journal` is a zh-journal article written in Markdown. */
+export const skeletonDirs: Readonly<Record<string, string>> = {
+  article: templateDir("article"),
+  journal: templateDir("journal"),
+};
 
 /** `$HOME` as the caller's environment gives it, which is also what Typst reads. */
 function homeDir(env: NodeJS.ProcessEnv): string {

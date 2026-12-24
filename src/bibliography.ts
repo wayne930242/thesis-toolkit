@@ -122,11 +122,6 @@ export function parseBib(bib: string): ParsedBib {
   return { entries, shared, duplicates: [...duplicates].sort() };
 }
 
-/** Each entry's verbatim text by key. */
-export function parseEntries(bib: string): Map<string, string> {
-  return new Map([...parseBib(bib).entries].map(([key, entry]) => [key, entry.text]));
-}
-
 /**
  * Every label-like token in `source`: `@key` (also with the trailing `.` or `:` trimmed),
  * `<key>`, and `label("key")`. Comments and strings are not stripped: an extra entry in the

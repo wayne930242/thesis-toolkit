@@ -3,13 +3,13 @@ import { existsSync, mkdirSync, readdirSync, readlinkSync, symlinkSync, writeFil
 import { join } from "node:path";
 import { test } from "node:test";
 import { cacheDir, typstUserPackageDir } from "../src/paths.ts";
-import { linkPackage, thesisPackage } from "../src/typst.ts";
+import { linkPackage } from "../src/typst.ts";
 import { runCli, sandboxEnv } from "./cli-helpers.ts";
-import { fixture } from "./helpers.ts";
+import { fixture, shippedPackage } from "./helpers.ts";
 
 /** The link an earlier run made when the package's typst.toml still said `version`. */
 function linkAtOldVersion(root: string, version: string): string {
-  return linkPackage(root, { ...thesisPackage(), version });
+  return linkPackage(root, { ...shippedPackage("ntu-thesis"), version });
 }
 
 /** Install a minimal package the way a user does by hand: a real directory in Typst's package directory. */
@@ -22,7 +22,7 @@ function installUserPackage(userDir: string, namespace: string, name: string, ve
 
 test("link removes its links at older versions of a package, says so, and leaves the user's own entries", () => {
   const env = sandboxEnv();
-  const pkg = thesisPackage();
+  const pkg = shippedPackage("ntu-thesis");
   const userDir = typstUserPackageDir(env);
   const versions = join(userDir, "local", pkg.name);
   const elsewhere = fixture({ "typst.toml": "" });
@@ -45,7 +45,7 @@ test("link removes its links at older versions of a package, says so, and leaves
 
 test("compile does not resolve an import of a package version the toolkit no longer ships", () => {
   const env = sandboxEnv();
-  const pkg = thesisPackage();
+  const pkg = shippedPackage("ntu-thesis");
   const stale = linkAtOldVersion(join(cacheDir(env), "typst-packages"), "0.0.1");
   const dir = fixture({ "a.typ": `#import "@local/${pkg.name}:0.0.1": setup\n` });
 
@@ -71,7 +71,7 @@ test("compile resolves the packages in Typst's user package directory, in any na
 
 test("the toolkit's package wins over a user package of the same name and version", () => {
   const env = sandboxEnv();
-  const pkg = thesisPackage();
+  const pkg = shippedPackage("ntu-thesis");
   installUserPackage(typstUserPackageDir(env), "local", pkg.name, pkg.version, '#let only-in-the-user-copy = 1\n');
   const dir = fixture({ "a.typ": `#import "@local/${pkg.name}:${pkg.version}": setup\n` });
 
@@ -81,7 +81,7 @@ test("the toolkit's package wins over a user package of the same name and versio
 
 test("a link that `link` left at an old version in the user directory is not carried into compile", () => {
   const env = sandboxEnv();
-  const pkg = thesisPackage();
+  const pkg = shippedPackage("ntu-thesis");
   linkAtOldVersion(typstUserPackageDir(env), "0.0.1");
   const dir = fixture({ "a.typ": `#import "@local/${pkg.name}:0.0.1": setup\n` });
 
