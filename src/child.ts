@@ -1,4 +1,4 @@
-import { spawn } from "node:child_process";
+import { type ChildProcess, spawn } from "node:child_process";
 
 const FORWARDED = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
 
@@ -9,10 +9,11 @@ const FORWARDED = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
  */
 export function runChild(command: string, args: readonly string[], env: NodeJS.ProcessEnv = process.env): Promise<number> {
   return new Promise((resolvePromise, reject) => {
-    const child = spawn(command, args, { stdio: "inherit", env });
+    // Listening starts before the child does: a signal in between would end the CLI and orphan it.
+    let child: ChildProcess | undefined;
     const forwards = FORWARDED.map((signal) => {
       const forward = (): void => {
-        child.kill(signal);
+        child?.kill(signal);
       };
       process.on(signal, forward);
       return { signal, forward };
@@ -22,6 +23,7 @@ export function runChild(command: string, args: readonly string[], env: NodeJS.P
         process.off(signal, forward);
       }
     };
+    child = spawn(command, args, { stdio: "inherit", env });
     child.on("error", (error) => {
       stopForwarding();
       reject(error);
