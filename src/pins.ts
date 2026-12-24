@@ -24,5 +24,5 @@ export const RESEARCH_HUB = {
 
 export const PAPER_SEARCH = {
   repo: "openags/paper-search-mcp",
-  rev: "808e462a824ce6b26fdccbed352b4bf47d7b84cb",
+  rev: "cab1b5cc276a0cd004a0044003926a6440088049",
 };
