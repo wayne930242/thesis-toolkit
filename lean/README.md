@@ -10,7 +10,7 @@ Run everything through `scripts/lean` from the repository root. Lean is not part
 | `modalLogicDemo.lean`, `runModalLogicDemo.lean` | Modal logic demo and its executable |
 | `metaphysicalPlayground/` | Individuals, properties, and grounding experiments; see its README |
 | `runMetaphysicalPlayground.lean` | Executable for the playground |
-| `lewisModalRealism/` | Lewis's modal realism and a check against Foundation |
+| `lewisModalRealism/` | Lewis's modal realism as one theory, with a model that proves it consistent, and a check against Foundation |
 | `metaphysicalDDD/` | Metaphysical system model |
 | `examples/` | Modal and philosophical application examples |
 | `latexExport.lean` | `#print`ed definitions for `scripts/lean_to_typst.py` |

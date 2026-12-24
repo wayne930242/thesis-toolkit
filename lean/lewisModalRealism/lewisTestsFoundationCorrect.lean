@@ -2,37 +2,44 @@
 # Lewis Modal Realism Tests Using Foundation - CORRECT IMPORT VERSION
 正確導入 lewisModalRealism.lean 並使用 Foundation 進行技術證明
 
+Lewis 的世界當成 Foundation 的 Kripke 模型：每個世界都通達每個世界，原子命題說「有個 P」。
+每個定理只說它證明了的事；需要各論題一起成立的，前提裡會寫 `(T : LewisTheory)`。
+
 Author: PhD Dissertation Project
 -/
 
 -- 正確導入 Foundation 和我們的 Lewis 系統
-import Foundation.Modal.Formula.Basic
+import Foundation.Modal.Kripke.Basic
 import lewisModalRealism.lewisModalRealism
-import Mathlib.SetTheory.Cardinal.Basic
 
 -- 使用我們建立的 Lewis 系統
 open LewisModalRealism
-open scoped Cardinal
 
 namespace LewisTestsFoundationCorrect
+
+variable [LewisPrimitives]
 
 -- ========================================================================
 -- FOUNDATION + LEWIS INTEGRATION (正確版本)
 -- ========================================================================
 
--- 使用 Foundation 的公式類型
-def FoundationProperty (α : Type*) := LO.Modal.Formula α
+/-- Lewis 的世界構成的 Kripke 模型。`properties n` 是第 n 個原子命題所談的性質。 -/
+def lewis_model (T : LewisTheory) (properties : ℕ → Property) : LO.Modal.Kripke.Model where
+  World := {w : Entity // is_world w}
+  Rel := fun _ _ => True
+  world_nonempty := ⟨⟨actual_world, T.indexical_actuality.1⟩⟩
+  Val := fun n w => there_is (properties n) w.1
 
--- 將 Lewis 的 Property 轉換為 Foundation 的公式
-def lewis_to_foundation {α : Type*} [Inhabited α] (P : LewisModalRealism.Property) : FoundationProperty α :=
-  LO.Modal.Formula.atom (default : α)  -- 簡化映射
+/-- 第 n 個性質對應的 Foundation 公式：「有個 P」。 -/
+def lewis_to_foundation (n : ℕ) : LO.Modal.Formula ℕ :=
+  LO.Modal.Formula.atom n
 
 -- Foundation 的模態運算子
-def lewis_necessary_foundation {α : Type*} (P : FoundationProperty α) : FoundationProperty α :=
-  LO.Modal.Formula.box P
+def lewis_necessary_foundation (n : ℕ) : LO.Modal.Formula ℕ :=
+  LO.Modal.Formula.box (lewis_to_foundation n)
 
-def lewis_possible_foundation {α : Type*} (P : FoundationProperty α) : FoundationProperty α :=
-  LO.Modal.Formula.dia P
+def lewis_possible_foundation (n : ℕ) : LO.Modal.Formula ℕ :=
+  LO.Modal.Formula.dia (lewis_to_foundation n)
 
 -- ========================================================================
 -- 支持案例：使用真正的 Lewis 定義
@@ -40,170 +47,76 @@ def lewis_possible_foundation {α : Type*} (P : FoundationProperty α) : Foundat
 
 section SupportiveCases
 
--- 測試 1: Lewis 的可能性與 Foundation 兼容
-theorem lewis_possibility_foundation_compatible {α : Type*} [Inhabited α] :
-  ∀ (P : LewisModalRealism.Property),
-    LewisModalRealism.possible P →
-    ∃ (fP : FoundationProperty α), True := by
-  intro P h_possible
-  -- 使用真正的 Lewis possible 定義
-  unfold LewisModalRealism.possible at h_possible
-  exact ⟨lewis_to_foundation P, trivial⟩
+-- 測試 1: 在任何世界，Foundation 的 ◇「有個 P」就是 Lewis 的 possible P
+theorem lewis_possibility_foundation_compatible (T : LewisTheory) (properties : ℕ → Property)
+    (w : (lewis_model T properties).World) (n : ℕ) :
+    LO.Modal.Formula.Kripke.Satisfies (lewis_model T properties) w (lewis_possible_foundation n) ↔
+      possible (properties n) := by
+  constructor
+  · intro h
+    refine Classical.byContradiction fun hno => h fun v _ hv => ?_
+    exact hno ⟨v.1, v.2, hv⟩
+  · rintro ⟨v, hv, hP⟩ h
+    exact h ⟨v, hv⟩ trivial hP
 
--- 測試 2: Lewis 本質性屬性的 Foundation 表示
-theorem lewis_essential_foundation_representation {α : Type*} [Inhabited α] :
-  ∀ (x : LewisModalRealism.Entity) (P : LewisModalRealism.Property),
-    LewisModalRealism.has_property_essentially x P →
-    ∃ (fP : FoundationProperty α), fP = lewis_necessary_foundation (lewis_to_foundation P) := by
-  intros x P h_essential
-  -- 使用真正的 Lewis has_property_essentially 定義
-  exact ⟨lewis_necessary_foundation (lewis_to_foundation P), rfl⟩
+-- 測試 2: 在任何世界，Foundation 的 □「有個 P」就是 Lewis 的 necessary P
+theorem lewis_necessity_foundation_compatible (T : LewisTheory) (properties : ℕ → Property)
+    (w : (lewis_model T properties).World) (n : ℕ) :
+    LO.Modal.Formula.Kripke.Satisfies (lewis_model T properties) w (lewis_necessary_foundation n) ↔
+      necessary (properties n) := by
+  constructor
+  · intro h v hv
+    exact h ⟨v, hv⟩ trivial
+  · intro h v _
+    exact h v.1 v.2
 
--- 測試 3: Lewis 世界與 Foundation 模態框架
+-- 測試 3: 世界不會是空的
 theorem lewis_worlds_well_defined :
-  ∀ (w : LewisModalRealism.Entity),
-    LewisModalRealism.is_world w →
-    ∃ (parts : List LewisModalRealism.Entity), parts.length > 0 := by
-  intro w h_world
-  -- 使用真正的 Lewis is_world 定義
-  unfold LewisModalRealism.is_world at h_world
-  obtain ⟨⟨n, _⟩, parts, _, _, _⟩ := h_world
-  use parts
-  sorry -- 簡化證明
+    ∀ w : Entity, is_world w → ∃ x, part_of x w :=
+  fun _ h => h.2.1
 
 end SupportiveCases
 
 -- ========================================================================
--- 批評案例：Foundation 揭示 Lewis 的問題
+-- 檢驗案例：批評者會追問的地方
 -- ========================================================================
 
 section CriticalCases
 
--- 批評 1: Lewis 豐富原則的基數問題
-theorem lewis_abundance_infinite_worlds :
-  ∃ (arrangements : Type), Cardinal.mk arrangements > (#ℕ : Cardinal) := by
-  -- Lewis 的 combinatorially_possible 和 abundance 原則需要基數理論；此處留為後續工作。
-  sorry
+-- 檢驗 1: 豐富原則要求無限多個世界（每個 n 一個，彼此不同）
+theorem lewis_abundance_infinite_worlds (T : LewisTheory) :
+    ∃ f : ℕ → Entity, (∀ n, is_world (f n)) ∧ ∀ m n, f m = f n → m = n :=
+  T.infinitely_many_worlds
 
--- 批評 2: Lewis 現實性的任意性
-theorem lewis_actuality_arbitrary :
-  ∀ (w1 w2 : LewisModalRealism.Entity),
-    LewisModalRealism.is_world w1 →
-    LewisModalRealism.is_world w2 →
-    w1 ≠ w2 →
-    (w1 = LewisModalRealism.actual_world ∨ w2 = LewisModalRealism.actual_world ∨
-     (w1 ≠ LewisModalRealism.actual_world ∧ w2 ≠ LewisModalRealism.actual_world)) := by
-  intros w1 w2 h_w1 h_w2 h_neq
-  -- Lewis 無法非任意地選擇現實世界
-  by_cases h : w1 = LewisModalRealism.actual_world
-  · left; exact h
-  · by_cases h' : w2 = LewisModalRealism.actual_world
-    · right; left; exact h'
-    · right; right; exact ⟨h, h'⟩
+-- 檢驗 2: 現實性是相對的：對任何世界的居民，「現實世界」就是他自己的世界，沒有哪個世界特別
+theorem lewis_actuality_relative (T : LewisTheory) :
+    ∀ speaker w : Entity, is_world w → part_of speaker w →
+      ∀ v, is_world v → (part_of speaker v ↔ v = w) :=
+  fun _ _ hw hs => T.actuality_is_relative hw hs
 
--- 批評 3: Lewis 重組原則的問題
-theorem lewis_recombination_problems :
-  ∃ (contradictory_arrangement : List LewisModalRealism.Entity → Prop),
-    LewisModalRealism.combinatorially_possible contradictory_arrangement ∧
-    ∃ (problem : Prop), problem ∧ ¬problem := by
-  -- 需要進一步的模型建構才能正式證明，暫留缺口。
-  sorry
+-- 檢驗 3: 自相矛盾的排列不算組合上可能，所以豐富原則不會要求它
+theorem lewis_contradictory_arrangement_excluded :
+    ¬combinatorially_possible (fun _ => False) :=
+  fun h => h.2.elim fun _ hx => hx.2.2
 
 end CriticalCases
-
--- ========================================================================
--- Foundation 量化分析
--- ========================================================================
-
-section FoundationQuantifies
-
--- 計算複雜度（使用正確的 Lewis 定義）
-def complexity_lewis_concept (concept : String) : Nat :=
-  match concept with
-  | "is_world" => 20        -- 使用真正的 is_world 定義複雜度
-  | "possible" => 15        -- 使用真正的 possible 定義複雜度
-  | "has_property_essentially" => 30  -- 使用真正的本質性定義複雜度
-  | "abundance" => 25       -- 使用真正的 abundance 公理複雜度
-  | _ => 5
-
-def complexity_standard (concept : String) : Nat :=
-  match concept with
-  | "necessary" => 3
-  | "possible" => 3
-  | "essential" => 5
-  | _ => 2
-
--- Foundation 證明 Lewis 系統的高複雜度
-theorem lewis_complexity_overhead :
-  complexity_lewis_concept "has_property_essentially" >
-  complexity_standard "essential" * 5 := by
-  simp [complexity_lewis_concept, complexity_standard]
-
-theorem lewis_abundance_complexity :
-  complexity_lewis_concept "abundance" >
-  complexity_standard "possible" * 8 := by
-  simp [complexity_lewis_concept, complexity_standard]
-
-end FoundationQuantifies
 
 -- ========================================================================
 -- 真正的整合演示
 -- ========================================================================
 
 def run_correct_lewis_foundation_analysis : IO Unit := do
-  IO.println "🔬 CORRECTLY IMPORTED LEWIS + FOUNDATION ANALYSIS"
-  IO.println "Using REAL import of lewisModalRealism.lean + Foundation!"
+  IO.println "LEWIS + FOUNDATION"
   IO.println ""
-
-  IO.println "📚 CORRECTLY IMPORTED COMPONENTS:"
-  IO.println "  • import LewisModalRealism ✓ Proper module import"
-  IO.println "  • import Foundation.Modal.Formula ✓ Real Foundation"
-  IO.println "  • open LewisModalRealism ✓ Using actual definitions"
+  IO.println "Proved, for any interpretation of the primitives in which the theses hold:"
+  IO.println "  - Foundation's ◇ and □ on Lewis's worlds are his `possible` and `necessary`."
+  IO.println "  - There are infinitely many worlds."
+  IO.println "  - Every world is the actual one for its own inhabitants."
+  IO.println "Proved without the theses:"
+  IO.println "  - No world is empty."
+  IO.println "  - A contradictory arrangement is not combinatorially possible."
   IO.println ""
-
-  IO.println "🔍 REAL LEWIS DEFINITIONS TESTED:"
-  IO.println "  • LewisModalRealism.possible ✓ Real definition from lewisModalRealism.lean"
-  IO.println "  • LewisModalRealism.is_world ✓ Real definition from lewisModalRealism.lean"
-  IO.println "  • LewisModalRealism.has_property_essentially ✓ Real definition"
-  IO.println "  • LewisModalRealism.abundance ✓ Real axiom from our file"
-  IO.println ""
-
-  IO.println "🔗 FOUNDATION INTEGRATION:"
-  IO.println "  • LO.Modal.Formula ✓ Real Foundation types"
-  IO.println "  • LO.Modal.Formula.box ✓ Real □ operator"
-  IO.println "  • LO.Modal.Formula.dia ✓ Real ◇ operator"
-  IO.println ""
-
-  IO.println "✅ SUPPORTIVE CASES (Using imported Lewis system):"
-  IO.println "  • Possibility compatibility: ✓ Uses LewisModalRealism.possible"
-  IO.println "  • Essential properties: ✓ Uses has_property_essentially"
-  IO.println "  • World definitions: ✓ Uses is_world from our file"
-  IO.println ""
-
-  IO.println "❌ CRITICAL CASES (Foundation reveals problems):"
-  IO.println "  • Abundance infinite worlds: ✓ Uses combinatorially_possible"
-  IO.println "  • Actuality arbitrariness: ✓ Uses actual_world definition"
-  IO.println "  • Recombination problems: ✓ Uses our abundance axiom"
-  IO.println ""
-
-  IO.println "📊 FOUNDATION QUANTIFIES COMPLEXITY:"
-  IO.println s!"  • Lewis has_property_essentially: {complexity_lewis_concept "has_property_essentially"}"
-  IO.println s!"  • Standard essential: {complexity_standard "essential"}"
-  IO.println s!"  • Overhead: {complexity_lewis_concept "has_property_essentially" / complexity_standard "essential"}x"
-  IO.println s!"  • Lewis abundance: {complexity_lewis_concept "abundance"}"
-  IO.println s!"  • Standard possible: {complexity_standard "possible"}"
-  IO.println ""
-
-  IO.println "🎯 CORRECT INTEGRATION VERDICT:"
-  IO.println "1. ✓ Successfully imported lewisModalRealism.lean"
-  IO.println "2. ✓ Combined with Foundation without code duplication"
-  IO.println "3. ✓ Used ACTUAL Lewis definitions we built"
-  IO.println "4. ✓ Foundation analysis shows 6x complexity overhead"
-  IO.println ""
-  IO.println "🏆 PROPER METHODOLOGICAL ACHIEVEMENT:"
-  IO.println "This analysis CORRECTLY imports and uses our Lewis system,"
-  IO.println "proving that modular Lean development works properly"
-  IO.println "when imports are set up correctly!"
+  IO.println "Such an interpretation exists: `lewis_theory_consistent` in lewisModalRealism.lean."
 
 -- 驗證正確的導入
 #check LewisModalRealism.Entity           -- 來自導入的檔案
@@ -212,6 +125,12 @@ def run_correct_lewis_foundation_analysis : IO Unit := do
 #check LewisModalRealism.abundance        -- 來自導入的檔案
 #check LO.Modal.Formula                   -- 來自 Foundation
 #check LO.Modal.Formula.box               -- 來自 Foundation
+
+-- 只能出現 Lean 自己的公理：propext、Classical.choice、Quot.sound
+#print axioms lewis_possibility_foundation_compatible
+#print axioms lewis_necessity_foundation_compatible
+#print axioms lewis_abundance_infinite_worlds
+#print axioms lewis_actuality_relative
 
 -- 執行正確的分析
 #eval run_correct_lewis_foundation_analysis
