@@ -896,6 +896,15 @@ theorem counterpart_relation_not_symmetric :
       rintro ⟨b1, b2, b3⟩; revert b1 b2 b3; decide
     exact most b h
 
+/-- The model also satisfies the stronger principle that lets natural properties combine freely:
+every bundle of them is possible, so every assignment of them is consistent. -/
+theorem every_assignment_consistent (assignment : List (List Property))
+    (h : ∀ bundle ∈ assignment, ∀ P ∈ bundle, natural_property P) :
+    consistent_assignment assignment := by
+  refine fun bundle hb => ⟨h bundle hb, actual_world, world_is_world 0, socrates,
+    part_iff.2 ⟨0, socrates_place⟩, fun P hP => ?_⟩
+  rcases h bundle hb P hP with rfl | rfl | rfl <;> exact ⟨_, socrates_kind, rfl⟩
+
 /-- Not everything is concrete: some names name nothing that is anywhere. -/
 theorem not_everything_concrete : ¬concrete (Entity.individual "the number seven") := by
   rintro (⟨n, h⟩ | ⟨n, i, h, hi⟩)
