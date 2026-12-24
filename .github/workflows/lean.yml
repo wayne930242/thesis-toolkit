@@ -40,13 +40,7 @@ jobs:
         with:
           path: lean/.lake/packages
           key: lake-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}
-      # Temporary: peak memory for sizing the local build.
-      - run: |
-          (while sleep 1; do free -m | awk '/^Mem/{print $3}'; done > "$RUNNER_TEMP/mem.log") & sampler=$!
-          status=0; time scripts/lean build || status=$?
-          kill "$sampler"; echo "peak used MiB: $(sort -n "$RUNNER_TEMP/mem.log" | tail -1), idle: $(head -1 "$RUNNER_TEMP/mem.log")"
-          du -sh lean/.lake lean/.lake/packages/Foundation lean/.lake/packages/mathlib ~/.elan; df -h /
-          exit "$status"
+      - run: scripts/lean build
       - run: scripts/lean stats
       - run: scripts/lean run modal
       - run: scripts/lean run metaphysical
