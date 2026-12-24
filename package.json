@@ -1,6 +1,6 @@
 {
   "name": "thesis-toolkit",
-  "version": "0.1.7",
+  "version": "0.2.0",
   "description": "Typst dissertation templates, fonts, a project compiler, and a research MCP launcher",
   "license": "MIT",
   "author": "Wei-Hung",
