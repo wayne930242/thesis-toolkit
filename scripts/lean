@@ -1,20 +1,21 @@
 #!/usr/bin/env bash
-# Build, check, and run the Lean 4 proofs in lean/.
-#
-# Usage:
-#   scripts/lean build            Fetch the Mathlib cache if needed, then lake build.
-#   scripts/lean check <file>     Build its imports, then elaborate one .lean file (relative to cwd or lean/).
-#   scripts/lean run <exe>        Run a lean_exe from lakefile.toml (shortcuts: metaphysical, modal).
-#   scripts/lean list             List the lean_exe targets.
-#   scripts/lean stats            Count theorems, definitions, examples, and sorry per file.
-
+# Build, check, and run the Lean 4 proofs in lean/. See `scripts/lean help`.
 set -euo pipefail
 
 LEAN_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../lean" && pwd -P)"
 CALLER_DIR="$PWD"
 
 usage() {
-    sed -n '2,10p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+    cat <<'EOT'
+Build, check, and run the Lean 4 proofs in lean/.
+
+Usage:
+  scripts/lean build            Fetch the Mathlib cache if needed, then lake build.
+  scripts/lean check <file>     Build its imports, then elaborate one .lean file (relative to cwd or lean/).
+  scripts/lean run <exe>        Run a lean_exe from lakefile.toml (shortcuts: metaphysical, modal).
+  scripts/lean list             List the lean_exe targets.
+  scripts/lean stats            Count theorems, definitions, examples, and sorry per file.
+EOT
 }
 
 die() {

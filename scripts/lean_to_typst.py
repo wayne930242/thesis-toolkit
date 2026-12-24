@@ -26,7 +26,7 @@ LAMBDA_PREFIX = re.compile(r"^fun\b.*?(?:↦|=>)\s*")
 # A qualified constructor (`Formula.box`, `LO.Modal.Formula.imp`) stays one token; other dots
 # start a method. Notation symbols are tokens of their own, so `□p` splits into `□` and `p`.
 TOKEN = re.compile(
-    r"\s*(?:(?P<ctor>(?:LO\.Modal\.)?Formula\.\w+)|(?P<punct>[().□◇∼➝⋏⋎⭤])|(?P<ident>[^\s().□◇∼➝⋏⋎⭤]+))"
+    r"\s*(?:(?P<ctor>(?:LO\.Modal\.)?Formula\.\w+)|(?P<punct>[().□◇∼🡒⋏⋎🡘])|(?P<ident>[^\s().□◇∼🡒⋏⋎🡘]+))"
 )
 
 # Formula constructors written as methods (`p.box`, `p.imp q`) and their Typst math.
@@ -34,7 +34,7 @@ UNARY = {"box": "square", "dia": "diamond", "neg": "not", "not": "not"}
 BINARY = {"imp": "->", "and": "and", "or": "or", "iff": "<->"}
 # The same connectives in Foundation's notation, should Lean print them.
 NOTATION_UNARY = {"□": "box", "◇": "dia", "∼": "neg"}
-NOTATION_BINARY = {"➝": "imp", "⋏": "and", "⋎": "or", "⭤": "iff"}
+NOTATION_BINARY = {"🡒": "imp", "⋏": "and", "⋎": "or", "🡘": "iff"}
 
 
 class LeanParseError(ValueError):
