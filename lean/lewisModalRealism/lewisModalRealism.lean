@@ -23,7 +23,7 @@ Theory and Quantified Modal Logic", *Journal of Philosophy* 65 (1968); [C] Lewis
 *Journal of Philosophy* 70 (1973).
 
 Author: PhD Dissertation Project
-Version: 2.0 (proposal)
+Version: 2.0
 -/
 
 namespace LewisModalRealism
@@ -154,26 +154,25 @@ def Property := Entity → Prop
 def possible (P : Property) : Prop :=
   ∃ w : Entity, is_world w ∧ ∃ x, part_of x w ∧ P x
 
--- "There must be a P": every world has a P among its parts
-def necessary (P : Property) : Prop :=
-  ∀ w : Entity, is_world w → ∃ x, part_of x w ∧ P x
-
--- "There might be a P and there might be none"
-def contingent (P : Property) : Prop :=
-  possible P ∧ ¬necessary P
-
 -- "Everything must be P": every part of every world is P [OPW 7: necessarily all swans are birds]
-def necessary_of_everything (P : Property) : Prop :=
+def necessary (P : Property) : Prop :=
   ∀ w : Entity, is_world w → ∀ x, part_of x w → P x
 
-/-- The dual of `possible` is `necessary_of_everything`, not `necessary`. -/
-theorem necessary_of_everything_dual (P : Property) :
-    necessary_of_everything P ↔ ¬possible (fun x => ¬P x) := by
+/-- `necessary` is the dual of `possible`. -/
+theorem necessary_dual (P : Property) : necessary P ↔ ¬possible (fun x => ¬P x) := by
   constructor
   · rintro h ⟨w, hw, x, hx, hP⟩
     exact hP (h w hw x hx)
   · intro h w hw x hx
     exact Classical.byContradiction fun hP => h ⟨w, hw, x, hx, hP⟩
+
+-- "There must be a P": every world has a P among its parts. This is not `necessary P`.
+def necessarily_exists (P : Property) : Prop :=
+  ∀ w : Entity, is_world w → ∃ x, part_of x w ∧ P x
+
+-- "There might be a P and there might be none"
+def contingent (P : Property) : Prop :=
+  possible P ∧ ¬necessarily_exists P
 
 -- ========================================================================
 -- COUNTERPART THEORY - PRIMITIVE SIMILARITY
