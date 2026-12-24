@@ -30,7 +30,7 @@ own repository and call the CLI through `npx`. Read [README.md](README.md) for t
 | `templates/**`, `fonts/**` | `npm run build`, then `node dist/cli.js compile templates/<name>/example.typ` for each changed template and each affected consumer target; `scripts/check-zh-journal.sh` for zh-journal (needs poppler-utils) |
 | `src/pins.ts`, `src/artifacts.ts`, `src/commands/mcp.ts` | `node dist/cli.js mcp research-hub` answers MCP `initialize` and `tools/list` |
 | `package.json` `files` | `npm pack --dry-run` lists no `lean/`, `docs/`, `scripts/`, or PDFs |
-| `lean/**`, `scripts/lean*` | The Lean workflow, or `scripts/lean build` and `uv run scripts/lean_to_typst.py lean/latexExport.lean -o /tmp/out.typ` |
+| `lean/**`, `scripts/lean*`, `scripts/test_lean_to_typst.py` | The Lean workflow, or `scripts/lean build` and `uv run scripts/lean_to_typst.py lean/latexExport.lean -o /tmp/out.typ` |
 | `scripts/check*`, `.github/**` | The CI run; `shellcheck -x -S warning scripts/*.sh scripts/lean` and `actionlint` |
 
 ## Release

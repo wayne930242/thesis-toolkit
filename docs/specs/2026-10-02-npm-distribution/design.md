@@ -18,7 +18,7 @@ Spec: [spec.md](spec.md). Decisions: [decision.md](decision.md).
   calls them, so a package cannot open a project file from a string. `chapter-bib(source, main:)`
   takes the source from the project; the thesis builds it once in `src/thesis/bib.typ`.
 - **MCP launcher**: `mcp research-hub` downloads `rust-research-mcp-<target>` from the pinned
-  research_hub_mcp release, checks it against the SHA-256 pinned in `src/commands/mcp.ts`, caches
+  research_hub_mcp release, checks it against the SHA-256 pinned in `src/pins.ts`, caches
   the pinned paper-search-mcp tarball, sets `RSH_PAPER_SEARCH_PROJECT_DIR`, and execs with inherited
   stdio. Progress goes to stderr.
 - **research_hub_mcp release**: reqwest uses rustls only (`default-features = false`), so the Linux
