@@ -19,7 +19,7 @@
     "!templates/**/*.pdf"
   ],
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json && chmod +x dist/cli.js",
@@ -28,7 +28,7 @@
     "prepack": "npm run build"
   },
   "devDependencies": {
-    "@types/node": "^24",
-    "typescript": "^7.0.2"
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
   }
 }

@@ -6,7 +6,7 @@ this package supplies the tooling through `npx`.
 
 ## Install
 
-Requirements: Node 20+, [Typst](https://github.com/typst/typst) 0.15+, and
+Requirements: Node 22+, [Typst](https://github.com/typst/typst) 0.15+, and
 [uv](https://docs.astral.sh/uv/) for the MCP server. macOS (Apple silicon) and Linux x64,
 including WSL.
 
