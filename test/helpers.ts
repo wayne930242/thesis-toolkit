@@ -1,7 +1,7 @@
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { type TypstPackage, toolkitPackages } from "../src/typst.ts";
+import { type TypstPackage, toolkitPackages } from "../src/typst-packages.ts";
 
 /** Create a temp directory populated with `files` (relative path → content). */
 export function fixture(files: Record<string, string>): string {

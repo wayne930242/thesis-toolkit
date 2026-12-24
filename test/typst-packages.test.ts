@@ -3,7 +3,7 @@ import { readFileSync, readdirSync, readlinkSync, symlinkSync, writeFileSync, mk
 import { join } from "node:path";
 import { test } from "node:test";
 import { packageRoot } from "../src/paths.ts";
-import { linkPackage, pruneStaleLinks, toolkitPackages } from "../src/typst.ts";
+import { linkPackage, pruneStaleLinks, toolkitPackages } from "../src/typst-packages.ts";
 import { rootRelative } from "../src/commands/compile.ts";
 import { fixture, shippedPackage } from "./helpers.ts";
 

@@ -1,5 +1,5 @@
 import { fontDir, typstUserPackageDir } from "../paths.ts";
-import { linkPackage, pruneStaleLinks, toolkitPackages } from "../typst.ts";
+import { linkPackage, pruneStaleLinks, toolkitPackages } from "../typst-packages.ts";
 
 export const linkUsage = `thesis-toolkit link
 

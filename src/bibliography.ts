@@ -1,5 +1,6 @@
 import { mkdirSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
+import { type BibEntry, parseBib } from "./bibtex.ts";
 import { ProjectError } from "./errors.ts";
 
 // Characters Typst accepts in a label written as `@label`, plus the `/` a Pandoc key may hold
@@ -10,25 +11,10 @@ const ANGLE = /<([^<>\s]+)>/g;
 const LABEL_CALL = /label\(\s*"([^"]+)"\s*\)/g;
 // Explicit citations, the only form that cannot be a cross-reference to a heading or figure.
 const CITE_CALL = /cite\s*\(\s*(?:<([^<>\s]+)>|label\(\s*"([^"]+)"\s*\))/g;
-const CROSSREF = /\b(?:crossref|xdata)\s*=\s*(?:\{([^{}]*)\}|"([^"]*)")/gi;
 
 /** File types whose text may cite: Typst sources and Markdown rendered through cmarker. */
 const SOURCE_EXTENSIONS = [".typ", ".md"];
 const SKIPPED_DIRS = new Set(["node_modules"]);
-
-export interface BibEntry {
-  key: string;
-  text: string;
-  /** Keys this entry inherits fields from through `crossref` or `xdata`. */
-  parents: string[];
-}
-
-export interface ParsedBib {
-  entries: Map<string, BibEntry>;
-  /** `@string` and `@preamble` blocks, which any entry may depend on. */
-  shared: string[];
-  duplicates: string[];
-}
 
 export interface SubsetResult {
   kept: number;
@@ -37,89 +23,6 @@ export interface SubsetResult {
   missing: string[];
   /** Keys defined more than once and not cited; Typst would reject the full bibliography. */
   duplicates: string[];
-}
-
-function lineOf(text: string, index: number): number {
-  return text.slice(0, index).split("\n").length;
-}
-
-/** Index just past the `}` or `)` closing the block opened at `open`. */
-function blockEnd(bib: string, open: number): number {
-  const closer = bib[open] === "(" ? ")" : "}";
-  let depth = 0;
-  let quoted = false;
-  for (let i = open + 1; i < bib.length; i++) {
-    const char = bib[i];
-    if (char === "\\") {
-      i++;
-    } else if (char === "{") {
-      depth++;
-    } else if (char === "}" && depth > 0) {
-      depth--;
-    } else if (depth === 0 && char === '"') {
-      quoted = !quoted;
-    } else if (depth === 0 && !quoted && char === closer) {
-      return i + 1;
-    }
-  }
-  throw new ProjectError(`bibliography: unterminated entry at line ${lineOf(bib, open)}`);
-}
-
-/**
- * Split a BibTeX file into entries by brace depth, so one-line entries, indented closing braces,
- * and fields whose `}` starts a line all parse. Text outside entries is a comment, as in BibTeX.
- */
-export function parseBib(bib: string): ParsedBib {
-  const entries = new Map<string, BibEntry>();
-  const shared: string[] = [];
-  const seen = new Set<string>();
-  const duplicates = new Set<string>();
-  const start = /@\s*([A-Za-z]+)\s*([{(])/g;
-  let match: RegExpExecArray | null;
-  let previousEnd = 0;
-  while ((match = start.exec(bib)) !== null) {
-    const type = (match[1] as string).toLowerCase();
-    const open = match.index + match[0].length - 1;
-    const end = blockEnd(bib, open);
-    // Only the text since the line's start or the previous entry's end can comment this one out.
-    const from = Math.max(bib.lastIndexOf("\n", match.index) + 1, previousEnd);
-    if (/(^|[^\\])%/.test(bib.slice(from, match.index))) {
-      // A `%` comment (`% old: @book{key, ...}`): BibTeX and Typst skip it, so must we.
-      start.lastIndex = match.index + match[0].length;
-      continue;
-    }
-    const text = bib.slice(match.index, end);
-    start.lastIndex = end;
-    previousEnd = end;
-    if (type === "comment") {
-      continue;
-    }
-    if (type === "string" || type === "preamble") {
-      shared.push(text);
-      continue;
-    }
-    const body = bib.slice(open + 1, end - 1);
-    const comma = body.indexOf(",");
-    const key = (comma === -1 ? body : body.slice(0, comma)).trim();
-    if (key === "") {
-      throw new ProjectError(`bibliography: entry without a key at line ${lineOf(bib, match.index)}`);
-    }
-    if (seen.has(key)) {
-      duplicates.add(key);
-      continue;
-    }
-    seen.add(key);
-    const parents: string[] = [];
-    for (const ref of body.matchAll(CROSSREF)) {
-      for (const parent of (ref[1] ?? ref[2] ?? "").split(",")) {
-        if (parent.trim() !== "") {
-          parents.push(parent.trim());
-        }
-      }
-    }
-    entries.set(key, { key, text, parents });
-  }
-  return { entries, shared, duplicates: [...duplicates].sort() };
 }
 
 /**

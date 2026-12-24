@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readdirSync, readlinkSync, symlinkSync, writeFil
 import { join } from "node:path";
 import { test } from "node:test";
 import { cacheDir, typstUserPackageDir } from "../src/paths.ts";
-import { linkPackage } from "../src/typst.ts";
+import { linkPackage } from "../src/typst-packages.ts";
 import { runCli, sandboxEnv } from "./cli-helpers.ts";
 import { fixture, shippedPackage } from "./helpers.ts";
 

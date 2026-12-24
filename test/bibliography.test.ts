@@ -4,11 +4,11 @@ import { join } from "node:path";
 import { test } from "node:test";
 import {
   explicitCitations,
-  parseBib,
   referencedTokens,
   sourceFiles,
   writeSubset,
 } from "../src/bibliography.ts";
+import { parseBib } from "../src/bibtex.ts";
 import { fixture } from "./helpers.ts";
 
 const BIB = [

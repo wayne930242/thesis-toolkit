@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readdirSync, statSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
-import { findConfigFile, loadConfig, requireConfig } from "../config.ts";
 import { writeSubset } from "../bibliography.ts";
+import { type ToolkitConfig, findConfigFile, loadConfig, requireConfig } from "../config.ts";
 import { ProjectError, ToolkitError } from "../errors.ts";
 import { requireTypst, runTypst } from "../typst.ts";
 
@@ -85,21 +85,29 @@ export function rootRelative(root: string, file: string): string {
 }
 
 export async function compile(args: string[], cwd: string): Promise<number> {
-  const { watch, output: requested, positional } = parseArgs(args);
+  const parsed = parseArgs(args);
   requireTypst();
+  const [first, target] = parsed.positional as [string, string?];
+  return target === undefined ? compileFile(first, parsed, cwd) : compileTarget(first, target, parsed, cwd);
+}
 
-  if (positional.length === 1) {
-    const input = resolve(cwd, positional[0] as string);
-    if (!statSync(input, { throwIfNoEntry: false })?.isFile()) {
-      throw new ProjectError(`file not found: ${input}`);
-    }
-    const configFile = findConfigFile(dirname(input));
-    const root = configFile ? loadConfig(configFile).root : dirname(input);
-    const output = outputPath(requested, cwd, join(dirname(input), `${basename(input, ".typ")}.pdf`));
-    return runTypst({ watch, input, output, root, inputs: {} });
+function compileFile(file: string, { watch, output: requested }: CompileArgs, cwd: string): Promise<number> {
+  const input = resolve(cwd, file);
+  if (!statSync(input, { throwIfNoEntry: false })?.isFile()) {
+    throw new ProjectError(`file not found: ${input}`);
   }
+  const configFile = findConfigFile(dirname(input));
+  const root = configFile ? loadConfig(configFile).root : dirname(input);
+  const output = outputPath(requested, cwd, join(dirname(input), `${basename(input, ".typ")}.pdf`));
+  return runTypst({ watch, input, output, root, inputs: {} });
+}
 
-  const [project, target] = positional as [string, string];
+async function compileTarget(
+  project: string,
+  target: string,
+  { watch, output: requested }: CompileArgs,
+  cwd: string,
+): Promise<number> {
   const config = requireConfig(cwd);
   requireDir(config.projectsDir, "projects directory", dirname(config.projectsDir));
   const projectDir = join(config.projectsDir, project);
@@ -111,6 +119,17 @@ export async function compile(args: string[], cwd: string): Promise<number> {
     throw new ProjectError(`missing ${input}`);
   }
 
+  const bibPath = writeProjectBibliography(projectDir, config);
+  const output = outputPath(requested, cwd, join(targetDir, "main.pdf"));
+  const code = await runTypst({ watch, input, output, root: config.root, inputs: { "bib-path": bibPath } });
+  if (code === 0 && !watch) {
+    console.error(`compiled: ${output}`);
+  }
+  return code;
+}
+
+/** Write the project's bibliography subset, report on it, and return its root-relative path. */
+function writeProjectBibliography(projectDir: string, config: ToolkitConfig): string {
   const subset = join(projectDir, "references.generated.bib");
   // Check before writing, so a project outside the root leaves no generated file behind.
   const bibPath = rootRelative(config.root, subset);
@@ -123,17 +142,5 @@ export async function compile(args: string[], cwd: string): Promise<number> {
   if (result.duplicates.length > 0) {
     console.error(`warning: keys defined more than once in ${config.bibliography}: ${result.duplicates.join(", ")}`);
   }
-
-  const output = outputPath(requested, cwd, join(targetDir, "main.pdf"));
-  const code = await runTypst({
-    watch,
-    input,
-    output,
-    root: config.root,
-    inputs: { "bib-path": bibPath },
-  });
-  if (code === 0 && !watch) {
-    console.error(`compiled: ${output}`);
-  }
-  return code;
+  return bibPath;
 }

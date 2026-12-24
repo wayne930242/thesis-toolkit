@@ -14,7 +14,7 @@ own repository and call the CLI through `npx`. Read [README.md](README.md) for t
   `@local/<name>:<v>` imports. A new package also goes into `typstPackageDirs` in `src/paths.ts`.
 - A path string inside the package resolves against the package root. Anything that must resolve in
   the consumer's project is passed in as a `path(...)` created there.
-- Pins live in `src/commands/mcp.ts`: research-hub version plus per-platform SHA-256, and the
+- Pins live in `src/pins.ts`: research-hub version plus per-platform SHA-256, and the
   paper-search-mcp commit. Update the checksums from the release's `.sha256` assets when bumping.
 - Lean proofs (`lean/`) and `scripts/` are repository-only. Never end a turn while a Lean build
   runs; it fetches Mathlib and takes several minutes.
@@ -25,9 +25,9 @@ own repository and call the CLI through `npx`. Read [README.md](README.md) for t
 
 | Change | Check |
 |---|---|
-| `src/**`, `test/**` | `npm run typecheck && npm test`; for `src/bibliography.ts` or `src/commands/compile.ts` also `npm run build && scripts/check-project-mode.sh` |
+| `src/**`, `test/**` | `npm run typecheck && npm test`; for `src/bibtex.ts`, `src/bibliography.ts` or `src/commands/compile.ts` also `npm run build && scripts/check-project-mode.sh` |
 | `templates/**`, `fonts/**` | `npm run build`, then `node dist/cli.js compile templates/<name>/example.typ` for each changed template and each affected consumer target; `scripts/check-zh-journal.sh` for zh-journal (needs poppler-utils) |
-| `src/commands/mcp.ts` | `node dist/cli.js mcp research-hub` answers MCP `initialize` and `tools/list` |
+| `src/pins.ts`, `src/artifacts.ts`, `src/commands/mcp.ts` | `node dist/cli.js mcp research-hub` answers MCP `initialize` and `tools/list` |
 | `package.json` `files` | `npm pack --dry-run` lists no `lean/`, `docs/`, `scripts/`, or PDFs |
 | `lean/**`, `scripts/**` | `scripts/lean build`; `uv run scripts/lean_to_typst.py lean/latexExport.lean -o /tmp/out.typ` |
 

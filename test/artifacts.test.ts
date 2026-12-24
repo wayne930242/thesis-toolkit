@@ -6,17 +6,9 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import { test } from "node:test";
-import {
-  type BinaryPin,
-  type Download,
-  PAPER_SEARCH,
-  RESEARCH_HUB,
-  download,
-  ensurePaperSearch,
-  ensureResearchHub,
-  platformKey,
-} from "../src/commands/mcp.ts";
+import { type Download, download, ensurePaperSearch, ensureResearchHub, platformKey } from "../src/artifacts.ts";
 import { DownloadError } from "../src/errors.ts";
+import { type BinaryPin, PAPER_SEARCH, RESEARCH_HUB } from "../src/pins.ts";
 import { fixture } from "./helpers.ts";
 
 const BINARY = Buffer.from("#!/bin/sh\necho research-hub stand-in\n");
