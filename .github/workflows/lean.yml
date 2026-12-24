@@ -1,0 +1,57 @@
+# Build and run the Lean proofs. Neither ships in the npm package, so ci.yml leaves them out.
+name: Lean
+"on":
+  push:
+    branches: [main]
+    paths: &paths
+      - lean/**
+      - scripts/lean
+      - scripts/*lean_to_typst.py
+      - .github/workflows/lean.yml
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: lean-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  proofs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      ELAN_VERSION: v4.5.0
+      ELAN_SHA256: 797beeb1244d07a6887942f85b32b5c03339c5a69adbb24ffa6ca747eb6bd5e4
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install elan
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/elan.tar.gz" \
+            "https://github.com/leanprover/elan/releases/download/$ELAN_VERSION/elan-x86_64-unknown-linux-gnu.tar.gz"
+          echo "$ELAN_SHA256  $RUNNER_TEMP/elan.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/elan.tar.gz" -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/elan-init" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      # Mathlib and the compiled part of Foundation; the proofs themselves are always rebuilt.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: lean/.lake/packages
+          key: lake-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json') }}
+      # Temporary: peak memory for sizing the local build.
+      - run: |
+          (while sleep 1; do free -m | awk '/^Mem/{print $3}'; done > "$RUNNER_TEMP/mem.log") & sampler=$!
+          status=0; time scripts/lean build || status=$?
+          kill "$sampler"; echo "peak used MiB: $(sort -n "$RUNNER_TEMP/mem.log" | tail -1), idle: $(head -1 "$RUNNER_TEMP/mem.log")"
+          du -sh lean/.lake lean/.lake/packages/Foundation lean/.lake/packages/mathlib ~/.elan; df -h /
+          exit "$status"
+      - run: scripts/lean stats
+      - run: scripts/lean run modal
+      - run: scripts/lean run metaphysical
+      - name: Convert the printed definitions to Typst
+        run: |
+          python3 -m unittest scripts/test_lean_to_typst.py
+          python3 scripts/lean_to_typst.py lean/latexExport.lean -o "$RUNNER_TEMP/latex-export.typ"
+          cat "$RUNNER_TEMP/latex-export.typ"

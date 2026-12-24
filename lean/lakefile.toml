@@ -1,29 +1,31 @@
 name = "metaphysicalPlaygroundProject"
-defaultTargets = ["metaphysicalPlayground", "modalLogicDemo"]
+defaultTargets = ["proofs", "runMetaphysicalPlayground", "runModalLogicDemo"]
 
 [leanOptions]
 pp.unicode.fun = true
 
+# The last Foundation commit with modal logic (`LO.Modal`); the next one, 1defcb8, removed it.
+# Its Lean and Mathlib versions decide ours: lean-toolchain must equal Foundation's.
 [[require]]
 name = "Foundation"
-git = "https://github.com/iehality/lean4-logic"
-rev = "master"
+git = "https://github.com/FormalizedFormalLogic/Foundation"
+rev = "41d20b5158e9331e9b8dd86e16dbf488cc688bdb"
 
+# Every proof file. A new file in one of these directories is built without registering it here.
 [[lean_lib]]
-name = "metaphysicalPlayground"
-srcDir = "metaphysicalPlayground"
-
-[[lean_lib]]
-name = "modalLogicDemo"
-
-[[lean_lib]]
-name = "lewisModalRealism"
-srcDir = "lewisModalRealism"
+name = "proofs"
+globs = [
+  "examples.+",
+  "latexExport",
+  "lewisModalRealism.+",
+  "metaphysicalDDD.+",
+  "metaphysicalPlayground.+",
+  "modalLogic.+",
+  "modalLogicDemo",
+]
 
 [[lean_exe]]
 name = "runMetaphysicalPlayground"
-root = "runMetaphysicalPlayground"
 
 [[lean_exe]]
 name = "runModalLogicDemo"
-root = "runModalLogicDemo" 

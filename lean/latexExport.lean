@@ -5,7 +5,7 @@ This file demonstrates how to format Lean definitions and axioms
 for LaTeX output in academic papers.
 -/
 
-import Foundation.Modal.Formula
+import Foundation.Modal.Formula.Basic
 
 namespace LaTeXExport
 

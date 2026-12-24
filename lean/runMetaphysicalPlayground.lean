@@ -4,8 +4,8 @@
 Entry point for running the metaphysical playground independently.
 -/
 
-import metaphysicalPlayground
+import metaphysicalPlayground.metaphysicalPlayground
 
 -- Main function that just runs the metaphysical playground
 def main : IO Unit := do
-  metaphysicalPlayground.run_metaphysical_playground
+  MetaphysicalPlayground.run_comprehensive_analysis

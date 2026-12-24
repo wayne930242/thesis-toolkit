@@ -7,11 +7,10 @@ demonstrating philosophical applications and common reasoning patterns.
 Author: PhD Dissertation Project
 -/
 
-import Foundation.Modal.Hilbert.KP
+import Foundation.Modal.Formula.Basic
 
 namespace ModalLogic.Examples
 
-open LO.Modal.Hilbert
 open LO.Modal
 
 variable {α : Type*} [DecidableEq α] [Inhabited α]

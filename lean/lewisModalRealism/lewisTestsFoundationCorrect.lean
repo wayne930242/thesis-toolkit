@@ -6,13 +6,13 @@ Author: PhD Dissertation Project
 -/
 
 -- 正確導入 Foundation 和我們的 Lewis 系統
-import Foundation.Modal.Formula
-import Foundation.Modal.LogicSymbol
-import «lewisModalRealism»
+import Foundation.Modal.Formula.Basic
+import lewisModalRealism.lewisModalRealism
 import Mathlib.SetTheory.Cardinal.Basic
 
 -- 使用我們建立的 Lewis 系統
 open LewisModalRealism
+open scoped Cardinal
 
 namespace LewisTestsFoundationCorrect
 

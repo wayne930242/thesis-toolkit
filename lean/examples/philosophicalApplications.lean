@@ -7,11 +7,10 @@ particularly in metaphysics, epistemology, and philosophy of language.
 Author: PhD Dissertation Project
 -/
 
-import Foundation.Modal.Hilbert.KP
+import Foundation.Modal.Formula.Basic
 
 namespace Philosophy.Applications
 
-open LO.Modal.Hilbert
 open LO.Modal
 
 variable {α : Type*} [DecidableEq α] [Inhabited α]

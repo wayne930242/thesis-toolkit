@@ -7,11 +7,10 @@ We use Foundation library for formal verification.
 Author: PhD Dissertation Project
 -/
 
-import Foundation.Modal.Hilbert.KP
+import Foundation.Modal.Hilbert.Normal.Basic
 
 namespace ModalLogic.BasicAxioms
 
-open LO.Modal.Hilbert
 open LO.Modal
 
 variable {α : Type*} [DecidableEq α] [Inhabited α]
@@ -23,13 +22,10 @@ def example_dia : Formula α := Formula.dia example_atom
 
 -- Type checks to verify Foundation is working
 #check Formula α
-#check LO.Modal.Hilbert α
-#check Deduction
+#check @Hilbert.Normal α
 
 -- Basic modal logic properties (to be proven later)
 section ModalProperties
-
-variable (H : LO.Modal.Hilbert α)
 
 -- K axiom schema: □(p → q) → (□p → □q)
 def K_axiom_schema (p q : Formula α) : Formula α :=
