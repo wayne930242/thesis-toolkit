@@ -5,10 +5,10 @@
 # Needs `npm run build` first, and pdftotext/pdfinfo (poppler-utils).
 set -euo pipefail
 
-for tool in pdftotext pdfinfo; do
-    command -v "$tool" >/dev/null || { echo "$tool not found; install poppler-utils" >&2; exit 1; }
-done
 repo="$(cd "$(dirname "$0")/.." && pwd)"
+# shellcheck source=scripts/checks.sh
+source "$repo/scripts/checks.sh"
+require_poppler pdftotext pdfinfo
 version="$(sed -n 's/^version = "\(.*\)"$/\1/p' "$repo/templates/zh-journal/typst.toml")"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
@@ -38,14 +38,6 @@ write_doc() { # name anonymous english-position
 DOC
     node "$repo/dist/cli.js" compile "$work/$1.typ" >/dev/null
 }
-
-fail=0
-check() { # description, then a command that must succeed
-    local what="$1"; shift
-    if "$@"; then echo "ok   $what"; else echo "FAIL $what" >&2; fail=1; fi
-}
-has() { grep -qF -- "$2" <<<"$1"; }
-lacks() { ! grep -qF -- "$2" <<<"$1"; }
 
 write_doc named false end
 text="$(pdftotext "$work/named.pdf" -)"

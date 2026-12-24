@@ -6,8 +6,10 @@
 # Every CLI run gets its own cache and HOME, so nothing touches the user's Typst packages.
 set -euo pipefail
 
-command -v pdftotext >/dev/null || { echo "pdftotext not found; install poppler-utils" >&2; exit 1; }
 repo="$(cd "$(dirname "$0")/.." && pwd)"
+# shellcheck source=scripts/checks.sh
+source "$repo/scripts/checks.sh"
+require_poppler pdftotext
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 tt() { (cd "$work/kb" && HOME="$work/home" XDG_CACHE_HOME="$work/cache" node "$repo/dist/cli.js" "$@"); }
@@ -52,15 +54,6 @@ TYP
 log="$(tt compile essay main 2>&1)" || { echo "$log" >&2; echo "FAIL compile" >&2; exit 1; }
 generated="$work/kb/..drafts/essay/references.generated.bib"
 text="$(pdftotext "$work/kb/..drafts/essay/src/main/main.pdf" -)"
-
-fail=0
-check() {
-    local what="$1"; shift
-    if "$@"; then echo "ok   $what"; else echo "FAIL $what" >&2; fail=1; fi
-}
-has() { grep -qF -- "$2" <<<"$1"; }
-lacks() { ! grep -qF -- "$2" <<<"$1"; }
-quiet() { "$@" >/dev/null 2>&1; }
 
 check "subset keeps 4 of 5 entries (crossref parent included)" has "$log" "bibliography: 4/5 entries"
 check "no missing-key warning" lacks "$log" "warning"
